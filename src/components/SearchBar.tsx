@@ -24,7 +24,7 @@ export default function SearchBar({ onSearch, isLoading }: Props) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Describe a region... e.g. 'San Francisco Bay Area'"
-        className="flex-1 bg-transparent outline-none text-sm text-white placeholder-neutral-500"
+        className="flex-1 bg-transparent outline-none text-base sm:text-sm text-white placeholder-neutral-500"
         disabled={isLoading}
       />
       {isLoading ? (

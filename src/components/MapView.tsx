@@ -19,7 +19,7 @@ export default function MapView({ geojson, bounds, mapStyle = DEFAULT_MAP_STYLE 
           [bounds[0], bounds[1]],
           [bounds[2], bounds[3]],
         ],
-        { padding: 60, duration: 1200 },
+        { padding: window.innerWidth < 640 ? 30 : 60, duration: 1200 },
       );
     }
   }, [bounds]);
@@ -31,7 +31,7 @@ export default function MapView({ geojson, bounds, mapStyle = DEFAULT_MAP_STYLE 
           [bounds[0], bounds[1]],
           [bounds[2], bounds[3]],
         ],
-        { padding: 60, duration: 1200 },
+        { padding: window.innerWidth < 640 ? 30 : 60, duration: 1200 },
       );
     }
   }, [bounds]);
