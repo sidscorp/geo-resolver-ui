@@ -1,26 +1,23 @@
+import { mapThemes, type MapTheme } from "../lib/mapThemes";
+
 interface Props {
-  mapStyle: string;
-  onChange: (style: string) => void;
+  theme: MapTheme;
+  onChange: (theme: MapTheme) => void;
 }
 
-const MAP_STYLES = [
-  { label: "Dark Matter", url: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" },
-  { label: "Positron", url: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json" },
-  { label: "OSM Liberty", url: "https://tiles.openfreemap.org/styles/liberty" },
-];
-
-export default function MapStylePicker({ mapStyle, onChange }: Props) {
+export default function MapStylePicker({ theme, onChange }: Props) {
   return (
-    <select
-      value={mapStyle}
-      onChange={(e) => onChange(e.target.value)}
-      className="glass px-2 py-1 text-xs text-white bg-transparent border border-white/20 rounded cursor-pointer"
-    >
-      {MAP_STYLES.map((s) => (
-        <option key={s.url} value={s.url} className="bg-gray-900">
-          {s.label}
-        </option>
-      ))}
-    </select>
+    <label className="glass flex flex-col gap-1 px-3 py-2 text-xs text-neutral-300">
+      Map theme
+      <select
+        value={theme}
+        onChange={(e) => onChange(e.target.value as MapTheme)}
+        className="cursor-pointer bg-transparent text-sm text-white"
+      >
+        {Object.keys(mapThemes).map((name) => (
+          <option key={name} className="bg-gray-900">{name}</option>
+        ))}
+      </select>
+    </label>
   );
 }

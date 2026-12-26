@@ -1,16 +1,16 @@
 import { useRef, useEffect, useCallback } from "react";
 import Map, { Source, Layer, type MapRef } from "react-map-gl/maplibre";
-
-const DEFAULT_MAP_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+import { mapThemes, regionBoundaries, type MapTheme } from "../lib/mapThemes";
 
 interface Props {
   geojson: GeoJSON.Feature | null;
   bounds: [number, number, number, number] | null;
-  mapStyle?: string;
+  theme: MapTheme;
 }
 
-export default function MapView({ geojson, bounds, mapStyle = DEFAULT_MAP_STYLE }: Props) {
+export default function MapView({ geojson, bounds, theme }: Props) {
   const mapRef = useRef<MapRef>(null);
+  const boundaries = regionBoundaries(theme);
 
   const onLoad = useCallback(() => {
     if (bounds && mapRef.current) {
@@ -42,9 +42,10 @@ export default function MapView({ geojson, bounds, mapStyle = DEFAULT_MAP_STYLE 
       onLoad={onLoad}
       initialViewState={{ longitude: 0, latitude: 20, zoom: 1.5 }}
       style={{ width: "100%", height: "100%" }}
-      mapStyle={mapStyle}
+      mapStyle={mapThemes[theme]}
       attributionControl={false}
     >
+      <Layer key={boundaries.source} {...boundaries} />
       {geojson && (
         <Source id="result" type="geojson" data={geojson}>
           <Layer
