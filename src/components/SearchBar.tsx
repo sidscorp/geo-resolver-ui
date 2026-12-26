@@ -1,13 +1,13 @@
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 
 interface Props {
+  value: string;
+  onChange: (query: string) => void;
   onSearch: (query: string) => void;
   isLoading: boolean;
 }
 
-export default function SearchBar({ onSearch, isLoading }: Props) {
-  const [value, setValue] = useState("");
-
+export default function SearchBar({ value, onChange, onSearch, isLoading }: Props) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const q = value.trim();
@@ -22,9 +22,9 @@ export default function SearchBar({ onSearch, isLoading }: Props) {
       <input
         type="text"
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         placeholder="Describe a region... e.g. 'San Francisco Bay Area'"
-        className="flex-1 bg-transparent outline-none text-base sm:text-sm text-white placeholder-neutral-500"
+        className="min-w-0 flex-1 bg-transparent outline-none text-base sm:text-sm text-white placeholder-neutral-500"
         disabled={isLoading}
       />
       {isLoading ? (

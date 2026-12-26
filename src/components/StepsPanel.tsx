@@ -12,19 +12,18 @@ function formatArgs(args: Record<string, unknown>): string {
 }
 
 export default function StepsPanel({ steps, isLoading }: Props) {
-  if (steps.length === 0 && !isLoading) return null;
+  if (steps.length === 0) return null;
 
   return (
-    <div className="glass p-3 max-w-sm max-h-72 overflow-y-auto">
+    <div className={`glass p-3 max-w-sm max-h-72 overflow-y-auto ${isLoading ? "hidden sm:block" : ""}`}>
       <div className="text-xs text-neutral-500 uppercase tracking-wider mb-2">Progress</div>
       <ul className="space-y-1.5 text-sm text-neutral-300">
         {steps.map((s, i) => {
           const isThinking = s.type === "thinking";
-          const isLast = i === steps.length - 1;
           return (
             <li
               key={i}
-              className={`flex items-start gap-2 ${isLast && isLoading ? "animate-pulse" : ""}`}
+              className="flex items-start gap-2"
               title={s.tool ? `${s.tool}(${formatArgs(s.args ?? {})})` : undefined}
             >
               <span className="mt-0.5 text-xs shrink-0">
@@ -43,9 +42,6 @@ export default function StepsPanel({ steps, isLoading }: Props) {
           );
         })}
       </ul>
-      {isLoading && (
-        <div className="mt-2 text-xs text-neutral-500 animate-pulse">Resolving...</div>
-      )}
     </div>
   );
 }

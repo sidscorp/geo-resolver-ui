@@ -16,6 +16,7 @@ make dev-api    # API on :8012
 ```bash
 npm install
 npm run dev        # Vite dev server on :5173
+npm run test       # Vitest unit tests (API error handling, SSE parsing)
 npm run build      # Production build to dist/
 ```
 

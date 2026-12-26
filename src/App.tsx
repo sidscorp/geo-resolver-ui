@@ -1,7 +1,8 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useResolve } from "./hooks/useResolve";
 import MapView from "./components/MapView";
 import SearchBar from "./components/SearchBar";
+import SearchProgress from "./components/SearchProgress";
 import StepsPanel from "./components/StepsPanel";
 import ResultMeta from "./components/ResultMeta";
 import HistorySidebar, { type HistoryEntry } from "./components/HistorySidebar";
@@ -9,58 +10,35 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import MapStylePicker from "./components/MapStylePicker";
 
 export default function App() {
-  const { geojson, bounds, area_km2, geometry_type, steps, isLoading, error, query, resolve } =
-    useResolve();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [mapStyle, setMapStyle] = useState(
     "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
   );
-  const [displayState, setDisplayState] = useState<{
-    geojson: GeoJSON.Feature | null;
-    bounds: [number, number, number, number] | null;
-    area_km2: number | null;
-    geometry_type: string | null;
-    query: string | null;
-  }>({ geojson: null, bounds: null, area_km2: null, geometry_type: null, query: null });
-
-  const handleSearch = useCallback(
-    (q: string) => {
-      resolve(q);
-    },
-    [resolve],
-  );
-
-  const prevGeojsonRef = useRef<GeoJSON.Feature | null>(null);
-  useEffect(() => {
-    if (geojson && geojson !== prevGeojsonRef.current) {
-      prevGeojsonRef.current = geojson;
-      setDisplayState({ geojson, bounds, area_km2, geometry_type, query });
-      if (bounds && area_km2 !== null && geometry_type && query) {
-        setHistory((h) => [{ query, geojson, bounds, area_km2, geometry_type }, ...h.slice(0, 19)]);
-      }
-    }
-  }, [geojson, bounds, area_km2, geometry_type, query]);
+  const [displayState, setDisplayState] = useState<HistoryEntry | null>(null);
+  const showResult = useCallback((entry: HistoryEntry) => {
+    setDisplayState(entry);
+    setHistory((previous) => [entry, ...previous.slice(0, 19)]);
+  }, []);
+  const [query, setQuery] = useState("");
+  const { steps, isLoading, error, resolve, restore } = useResolve(showResult);
 
   const handleHistorySelect = useCallback((entry: HistoryEntry) => {
-    setDisplayState({
-      geojson: entry.geojson,
-      bounds: entry.bounds,
-      area_km2: entry.area_km2,
-      geometry_type: entry.geometry_type,
-      query: entry.query,
-    });
+    restore(entry);
+    setQuery(entry.query);
+    setDisplayState(entry);
     setHistoryOpen(false);
-  }, []);
+  }, [restore]);
 
   return (
     <ErrorBoundary>
     <div className="relative w-full h-full">
-      <MapView geojson={displayState.geojson} bounds={displayState.bounds} mapStyle={mapStyle} />
+      <MapView geojson={displayState?.geojson ?? null} bounds={displayState?.bounds ?? null} mapStyle={mapStyle} />
 
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 flex items-start gap-2 px-4 w-full max-w-2xl">
-        <div className="flex-1">
-          <SearchBar onSearch={handleSearch} isLoading={isLoading} />
+        <div className="min-w-0 flex-1">
+          <SearchBar value={query} onChange={setQuery} onSearch={resolve} isLoading={isLoading} />
+          {isLoading && <SearchProgress step={steps.at(-1)} />}
         </div>
         <HistorySidebar
           history={history}
@@ -83,10 +61,10 @@ export default function App() {
       <div className="absolute bottom-4 right-4 z-10 space-y-2">
         <MapStylePicker mapStyle={mapStyle} onChange={setMapStyle} />
         <ResultMeta
-          area_km2={displayState.area_km2}
-          geometry_type={displayState.geometry_type}
-          geojson={displayState.geojson}
-          query={displayState.query}
+          area_km2={displayState?.area_km2 ?? null}
+          geometry_type={displayState?.geometry_type ?? null}
+          geojson={displayState?.geojson ?? null}
+          query={displayState?.query ?? null}
         />
       </div>
     </div>

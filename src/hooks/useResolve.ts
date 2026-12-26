@@ -1,28 +1,18 @@
 import { useState, useCallback, useRef } from "react";
 import { resolveStream } from "../lib/api";
-import type { StepInfo } from "../lib/api";
+import type { StepInfo, ResolveResult } from "../lib/api";
 
 export interface ResolveState {
-  geojson: GeoJSON.Feature | null;
-  bounds: [number, number, number, number] | null;
-  area_km2: number | null;
-  geometry_type: string | null;
   steps: StepInfo[];
   isLoading: boolean;
   error: string | null;
-  query: string | null;
 }
 
-export function useResolve() {
+export function useResolve(onResult: (result: ResolveResult) => void) {
   const [state, setState] = useState<ResolveState>({
-    geojson: null,
-    bounds: null,
-    area_km2: null,
-    geometry_type: null,
     steps: [],
     isLoading: false,
     error: null,
-    query: null,
   });
 
   const abortRef = useRef<AbortController | null>(null);
@@ -33,14 +23,9 @@ export function useResolve() {
     abortRef.current = ctrl;
 
     setState({
-      geojson: null,
-      bounds: null,
-      area_km2: null,
-      geometry_type: null,
       steps: [],
       isLoading: true,
       error: null,
-      query,
     });
 
     resolveStream(
@@ -53,15 +38,11 @@ export function useResolve() {
     )
       .then((result) => {
         if (ctrl.signal.aborted) return;
+        onResult(result);
         setState({
-          geojson: result.geojson,
-          bounds: result.bounds,
-          area_km2: result.area_km2,
-          geometry_type: result.geometry_type,
           steps: result.steps,
           isLoading: false,
           error: null,
-          query: result.query,
         });
       })
       .catch((e) => {
@@ -72,7 +53,12 @@ export function useResolve() {
           error: e.message || "Resolution failed",
         }));
       });
+  }, [onResult]);
+
+  const restore = useCallback((entry: ResolveResult) => {
+    abortRef.current?.abort();
+    setState({ steps: entry.steps, isLoading: false, error: null });
   }, []);
 
-  return { ...state, resolve };
+  return { ...state, resolve, restore };
 }
