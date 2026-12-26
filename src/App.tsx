@@ -8,13 +8,12 @@ import ResultMeta from "./components/ResultMeta";
 import HistorySidebar, { type HistoryEntry } from "./components/HistorySidebar";
 import ErrorBoundary from "./components/ErrorBoundary";
 import MapStylePicker from "./components/MapStylePicker";
+import type { MapTheme } from "./lib/mapThemes";
 
 export default function App() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [mapStyle, setMapStyle] = useState(
-    "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
-  );
+  const [theme, setTheme] = useState<MapTheme>("Dark Matter");
   const [displayState, setDisplayState] = useState<HistoryEntry | null>(null);
   const showResult = useCallback((entry: HistoryEntry) => {
     setDisplayState(entry);
@@ -33,7 +32,7 @@ export default function App() {
   return (
     <ErrorBoundary>
     <div className="relative w-full h-full">
-      <MapView geojson={displayState?.geojson ?? null} bounds={displayState?.bounds ?? null} mapStyle={mapStyle} />
+      <MapView geojson={displayState?.geojson ?? null} bounds={displayState?.bounds ?? null} theme={theme} />
 
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 flex items-start gap-2 px-4 w-full max-w-2xl">
         <div className="min-w-0 flex-1">
@@ -59,7 +58,7 @@ export default function App() {
       </div>
 
       <div className="absolute bottom-4 right-4 z-10 space-y-2">
-        <MapStylePicker mapStyle={mapStyle} onChange={setMapStyle} />
+        <MapStylePicker theme={theme} onChange={setTheme} />
         <ResultMeta
           area_km2={displayState?.area_km2 ?? null}
           geometry_type={displayState?.geometry_type ?? null}
