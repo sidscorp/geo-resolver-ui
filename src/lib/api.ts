@@ -122,7 +122,9 @@ export async function resolveStream(
   let errorMsg: unknown = null;
 
   const parseEvents = () => {
-    const parts = buffer.split("\n\n");
+    // FastAPI emits CRLF. Split the accumulated buffer so chunk boundaries
+    // between CR and LF cannot turn a single line ending into an event.
+    const parts = buffer.split(/\r?\n\r?\n/);
     buffer = parts.pop()!;
     for (const part of parts) {
       let eventType = "message";

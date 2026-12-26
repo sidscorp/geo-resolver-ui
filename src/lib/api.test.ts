@@ -23,6 +23,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("keeps steps and the final result when CRLF spans chunks", async () => {
+  const stream = new ReadableStream({
+    start(controller) {
+      const encoder = new TextEncoder();
+      controller.enqueue(encoder.encode('event: step\r\ndata: {"message":"found"}\r\n\r'));
+      controller.enqueue(encoder.encode('\nevent: result\r\ndata: ' + JSON.stringify(RESULT_PAYLOAD) + '\r\n\r\n'));
+      controller.close();
+    },
+  });
+  vi.stubGlobal("fetch", async () => new Response(stream));
+  const onStep = vi.fn();
+  expect(await resolveStream("Lake Tahoe", onStep)).toEqual(RESULT_PAYLOAD);
+  expect(onStep).toHaveBeenCalledWith({ message: "found" });
+});
+
 describe("errorMessage", () => {
   it("maps structured codes to human-readable messages", () => {
     expect(errorMessage({ code: "no_match" })).toMatch(/no matching place/i);
