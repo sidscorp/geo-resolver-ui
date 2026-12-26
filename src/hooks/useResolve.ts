@@ -55,5 +55,10 @@ export function useResolve(onResult: (result: ResolveResult) => void) {
       });
   }, [onResult]);
 
-  return { ...state, resolve };
+  const restore = useCallback((entry: ResolveResult) => {
+    abortRef.current?.abort();
+    setState({ steps: entry.steps, isLoading: false, error: null });
+  }, []);
+
+  return { ...state, resolve, restore };
 }

@@ -1,10 +1,4 @@
-interface HistoryEntry {
-  query: string;
-  geojson: GeoJSON.Feature;
-  bounds: [number, number, number, number];
-  area_km2: number;
-  geometry_type: string;
-}
+import type { ResolveResult as HistoryEntry } from "../lib/api";
 
 interface Props {
   history: HistoryEntry[];

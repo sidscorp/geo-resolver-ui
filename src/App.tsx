@@ -19,12 +19,15 @@ export default function App() {
     setDisplayState(entry);
     setHistory((previous) => [entry, ...previous.slice(0, 19)]);
   }, []);
-  const { steps, isLoading, error, resolve } = useResolve(showResult);
+  const [query, setQuery] = useState("");
+  const { steps, isLoading, error, resolve, restore } = useResolve(showResult);
 
   const handleHistorySelect = useCallback((entry: HistoryEntry) => {
+    restore(entry);
+    setQuery(entry.query);
     setDisplayState(entry);
     setHistoryOpen(false);
-  }, []);
+  }, [restore]);
 
   return (
     <ErrorBoundary>
@@ -33,7 +36,7 @@ export default function App() {
 
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 flex items-start gap-2 px-4 w-full max-w-2xl">
         <div className="flex-1">
-          <SearchBar onSearch={resolve} isLoading={isLoading} />
+          <SearchBar value={query} onChange={setQuery} onSearch={resolve} isLoading={isLoading} />
         </div>
         <HistorySidebar
           history={history}
