@@ -23,19 +23,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("keeps steps and the final result when CRLF spans chunks", async () => {
+it("delivers a live step before the result when CRLF spans chunks", async () => {
+  const encoder = new TextEncoder();
+  let controller: ReadableStreamDefaultController<Uint8Array>;
   const stream = new ReadableStream({
-    start(controller) {
-      const encoder = new TextEncoder();
-      controller.enqueue(encoder.encode('event: step\r\ndata: {"message":"found"}\r\n\r'));
-      controller.enqueue(encoder.encode('\nevent: result\r\ndata: ' + JSON.stringify(RESULT_PAYLOAD) + '\r\n\r\n'));
-      controller.close();
+    start(source) {
+      controller = source;
+      source.enqueue(encoder.encode('event: step\r\ndata: {"message":"found"}\r\n\r'));
+      source.enqueue(encoder.encode('\n'));
     },
   });
   vi.stubGlobal("fetch", async () => new Response(stream));
   const onStep = vi.fn();
-  expect(await resolveStream("Lake Tahoe", onStep)).toEqual(RESULT_PAYLOAD);
-  expect(onStep).toHaveBeenCalledWith({ message: "found" });
+  const pending = resolveStream("Lake Tahoe", onStep);
+  await vi.waitFor(() => expect(onStep).toHaveBeenCalledWith({ message: "found" }));
+  controller!.enqueue(encoder.encode('event: result\r\ndata: ' + JSON.stringify(RESULT_PAYLOAD) + '\r\n\r\n'));
+  controller!.close();
+  expect(await pending).toEqual(RESULT_PAYLOAD);
 });
 
 describe("errorMessage", () => {

@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { useResolve } from "./hooks/useResolve";
 import MapView from "./components/MapView";
 import SearchBar from "./components/SearchBar";
+import SearchProgress from "./components/SearchProgress";
 import StepsPanel from "./components/StepsPanel";
 import ResultMeta from "./components/ResultMeta";
 import HistorySidebar, { type HistoryEntry } from "./components/HistorySidebar";
@@ -35,8 +36,9 @@ export default function App() {
       <MapView geojson={displayState?.geojson ?? null} bounds={displayState?.bounds ?? null} mapStyle={mapStyle} />
 
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 flex items-start gap-2 px-4 w-full max-w-2xl">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <SearchBar value={query} onChange={setQuery} onSearch={resolve} isLoading={isLoading} />
+          {isLoading && <SearchProgress step={steps.at(-1)} />}
         </div>
         <HistorySidebar
           history={history}
